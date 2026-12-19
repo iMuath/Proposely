@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildProposalText, computePricing, formatTimeline, plainProblemSummary } from "../src/proposal.js";
+import { readFile } from "node:fs/promises";
+import { buildProposalText, computePricing, formatCurrency, formatTimeline, plainProblemSummary } from "../src/proposal.js";
 import { createProposalPdf } from "../src/pdf.js";
 import { getTheme, THEMES } from "../src/themes.js";
 
+const arabicFontBase64 = await readFile(new URL("../public/fonts/NotoNaskhArabic-Regular.ttf", import.meta.url), "base64");
 const example = {
   clientName: "Mara Chen",
   company: "Fieldwork Coffee",
@@ -46,14 +48,19 @@ test("handles invalid numeric input without producing NaN", () => {
 test("summarizes pasted notes in plain language and provides an empty-state fallback", () => {
   assert.equal(plainProblemSummary("We need a clearer website. Leads are low. The team is stretched."), "We need a clearer website. Leads are low. The team is stretched.");
   assert.match(plainProblemSummary("  "), /priorities you share/);
+  assert.equal(plainProblemSummary("  ", "ar"), "سنصمم العمل حول التحديات والأولويات التي تشاركها معنا.");
+  assert.equal(plainProblemSummary("الموقع بطيء؟ نحتاج إلى تحديثه."), "الموقع بطيء؟ نحتاج إلى تحديثه.");
 });
 
-test("formats a date range from a local start date and duration", () => {
+test("formats date ranges and currency in the selected locale", () => {
   assert.equal(formatTimeline("2026-12-28", 2), "December 28, 2026 — January 11, 2027 · 2 weeks");
   assert.equal(formatTimeline("", 2), "Start date to be confirmed");
+  assert.match(formatTimeline("2026-12-28", 2, "ar"), /ديسمبر/);
+  assert.match(formatTimeline("2026-12-28", 2, "ar"), /أسابيع/);
+  assert.match(formatCurrency(1200, "USD", "ar"), /US\$/);
 });
 
-test("includes custom terms and signatures in copy-ready proposal text", () => {
+test("includes custom terms and signatures in English copy-ready proposal text", () => {
   const text = buildProposalText(example);
   assert.match(text, /PROPOSAL FOR FIELDWORK COFFEE/);
   assert.match(text, /Website refresh — Design and build/);
@@ -64,6 +71,23 @@ test("includes custom terms and signatures in copy-ready proposal text", () => {
   assert.match(text, /TERMS & CONDITIONS[\s\S]*This proposal is valid for 30 days/);
   assert.match(text, /ACCEPTANCE & SIGNATURES/);
   assert.match(text, /Client signature/);
+});
+
+test("Arabic copy output localizes headings and keeps entered proposal content", () => {
+  const text = buildProposalText({
+    ...example,
+    language: "ar",
+    clientName: "ليلى القحطاني",
+    company: "مقهى جذور",
+    notes: "نحتاج إلى موقع أوضح وأسهل استخدامًا.",
+    services: [{ name: "تصميم الموقع", description: "تصميم متجاوب", quantity: 1, unitPrice: 2200 }],
+    paymentTerms: "50٪ مقدمًا والباقي عند التسليم.",
+  });
+  assert.match(text, /عرض مقدم إلى مقهى جذور/);
+  assert.match(text, /الحل المقترح/);
+  assert.match(text, /تصميم الموقع/);
+  assert.match(text, /50٪ مقدمًا والباقي عند التسليم/);
+  assert.match(text, /توقيع العميل/);
 });
 
 test("omits the signature lines when the option is disabled", () => {
@@ -78,11 +102,30 @@ test("offers four named brand aesthetics and a safe fallback", () => {
   assert.equal(getTheme("unknown").id, "editorial");
 });
 
-test("exports a downloadable one-page PDF with the current theme", () => {
+test("exports a downloadable one-page English PDF with the selected theme", () => {
   const pdf = createProposalPdf(example);
   assert.equal(pdf.pageCount, 1);
   assert.equal(pdf.filename, "Fieldwork-Coffee-proposal.pdf");
   assert.match(Buffer.from(pdf.bytes).subarray(0, 8).toString("latin1"), /^%PDF-1\./);
   const themed = createProposalPdf({ ...example, theme: "warm" });
   assert.equal(themed.pageCount, 1);
+});
+
+test("exports a one-page Arabic PDF embedding the Arabic typeface and Unicode company filename", () => {
+  const pdf = createProposalPdf({
+    ...example,
+    language: "ar",
+    clientName: "ليلى القحطاني",
+    company: "مقهى جذور",
+    notes: "يحتاج الموقع إلى تحديث؛ كما نحتاج إلى تحسين قائمة الطعام.",
+    services: [{ name: "تصميم الموقع", description: "تصميم وتطوير", quantity: 1, unitPrice: 2200 }],
+    paymentTerms: "50٪ عند البدء، و50٪ عند التسليم.",
+    termsAndConditions: "يسري هذا العرض لمدة 30 يومًا.",
+  }, arabicFontBase64);
+  const rawPdf = Buffer.from(pdf.bytes).toString("latin1");
+  assert.equal(pdf.pageCount, 1);
+  assert.equal(pdf.filename, "مقهى-جذور-proposal.pdf");
+  assert.match(rawPdf, /NotoNaskhArabic/);
+  assert.match(rawPdf, /\/ToUnicode/);
+  assert.match(rawPdf, /^%PDF-1\./);
 });

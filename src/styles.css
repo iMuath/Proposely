@@ -299,3 +299,92 @@ button { cursor: pointer; }
   .proposal-sheet[data-theme="bold"] { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .terms-section, .acceptance-block { break-inside: avoid; }
 }
+
+
+/* Arabic locale typography and mirrored controls */
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  src: url('/fonts/NotoNaskhArabic-Regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+html[dir="rtl"] body,
+html[dir="rtl"] button,
+html[dir="rtl"] input,
+html[dir="rtl"] textarea,
+html[dir="rtl"] select {
+  font-family: 'Noto Naskh Arabic', 'DM Sans', Arial, sans-serif;
+}
+html[dir="rtl"] .workspace { direction: rtl; }
+html[dir="rtl"] .editor,
+html[dir="rtl"] .preview-area { text-align: right; }
+html[dir="rtl"] .editor h1 { letter-spacing: 0; line-height: 1.35; }
+html[dir="rtl"] .editor h1 span { font-family: 'Noto Naskh Arabic', serif; font-style: normal; letter-spacing: 0; }
+html[dir="rtl"] .eyebrow,
+html[dir="rtl"] .section-number,
+html[dir="rtl"] .service-index,
+html[dir="rtl"] .proposal-overline,
+html[dir="rtl"] .proposal-doc-number,
+html[dir="rtl"] .proposal-section-heading h3,
+html[dir="rtl"] .next-step-label,
+html[dir="rtl"] .proposal-footer,
+html[dir="rtl"] .acceptance-title { letter-spacing: 0; }
+html[dir="rtl"] .section-heading,
+html[dir="rtl"] .section-title-wrap,
+html[dir="rtl"] .theme-choice,
+html[dir="rtl"] .editor-footnote,
+html[dir="rtl"] .signature-toggle { direction: rtl; }
+html[dir="rtl"] .theme-choice { text-align: right; }
+html[dir="rtl"] .text-input { text-align: right; }
+html[dir="rtl"] .field-row { direction: rtl; }
+html[dir="rtl"] .price-field .text-input { padding-left: 9px; padding-right: 23px; }
+html[dir="rtl"] .currency-prefix { left: auto; right: 9px; }
+html[dir="rtl"] .input-icon-wrap > svg { left: auto; right: 9px; }
+html[dir="rtl"] .date-input { padding-left: 9px; padding-right: 30px; }
+html[dir="rtl"] .number-with-suffix .text-input { padding-right: 10px; padding-left: 43px; }
+html[dir="rtl"] .number-with-suffix > span { right: auto; left: 9px; }
+html[dir="rtl"] .service-card-top,
+html[dir="rtl"] .service-price-row { direction: rtl; }
+html[dir="rtl"] .proposal-sheet { direction: rtl; text-align: right; font-family: 'Noto Naskh Arabic', 'DM Sans', Arial, sans-serif; }
+html[dir="rtl"] .proposal-topline,
+html[dir="rtl"] .proposal-client-row,
+html[dir="rtl"] .proposal-footer { direction: rtl; }
+html[dir="rtl"] .proposal-title { font-family: 'Noto Naskh Arabic', Georgia, serif; font-weight: 400; letter-spacing: 0; line-height: 1.45; margin-top: 8px; }
+html[dir="rtl"] .proposal-section-heading { direction: rtl; gap: 10px; }
+html[dir="rtl"] .proposal-section-heading h3 { font-size: 11px; }
+html[dir="rtl"] .problem-copy,
+html[dir="rtl"] .solution-copy,
+html[dir="rtl"] .compact-section p,
+html[dir="rtl"] .terms-section > p { margin-right: 22px; margin-left: 0; line-height: 1.8; }
+html[dir="rtl"] .pricing-head,
+html[dir="rtl"] .pricing-row { direction: rtl; }
+html[dir="rtl"] .pricing-head span:last-child,
+html[dir="rtl"] .pricing-amount { text-align: left; }
+html[dir="rtl"] .pricing-qty,
+html[dir="rtl"] .pricing-amount,
+html[dir="rtl"] .total-line > span:last-child { direction: ltr; unicode-bidi: isolate; }
+html[dir="rtl"] .pricing-qty { text-align: center; }
+html[dir="rtl"] .totals { margin: 12px auto 0 0; }
+html[dir="rtl"] .total-line { direction: rtl; }
+html[dir="rtl"] .proposal-lower-grid { direction: rtl; }
+html[dir="rtl"] .next-step { direction: rtl; }
+html[dir="rtl"] .next-step p { line-height: 1.7; }
+html[dir="rtl"] .proposal-footer i { margin-right: 3px; margin-left: 0; }
+html[dir="rtl"] .signature-grid { direction: rtl; }
+html[dir="rtl"] .signature-line-label,
+html[dir="rtl"] .signature-name { text-align: right; }
+html[dir="rtl"] .toast { right: auto; left: 24px; direction: rtl; }
+html[dir="rtl"] .sample-spark { margin-right: 0; margin-left: 3px; }
+
+@media (max-width: 720px) {
+  html[dir="rtl"] .topbar { direction: rtl; }
+  html[dir="rtl"] .topbar-actions { gap: 4px; }
+  html[dir="rtl"] .language-button { padding: 0 7px; }
+  html[dir="rtl"] .pricing-head,
+  html[dir="rtl"] .pricing-row { grid-template-columns: minmax(0,1fr) 73px 70px; }
+}
+@media (max-width: 390px) {
+  html[dir="rtl"] .pricing-head,
+  html[dir="rtl"] .pricing-row { grid-template-columns: minmax(0,1fr) 58px 67px; }
+}

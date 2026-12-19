@@ -1,3 +1,5 @@
+import { t } from "./i18n.js";
+
 const safeNumber = (value) => {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 0;
@@ -15,23 +17,25 @@ export function computePricing(services, discountPercent) {
   return { lines, subtotal, discountPercent: discount, discountAmount, total: subtotal - discountAmount };
 }
 
-export function formatCurrency(amount, currency = "USD") {
+const localeFor = (language) => language === "ar" ? "ar-SA" : "en-US";
+
+export function formatCurrency(amount, currency = "USD", language = "en") {
   const validCurrency = /^[A-Z]{3}$/.test(currency) ? currency : "USD";
   try {
-    return new Intl.NumberFormat("en-US", {
+    return new Intl.NumberFormat(localeFor(language), {
       style: "currency",
       currency: validCurrency,
       maximumFractionDigits: 2,
     }).format(safeNumber(amount));
   } catch {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(safeNumber(amount));
+    return new Intl.NumberFormat(localeFor(language), { style: "currency", currency: "USD" }).format(safeNumber(amount));
   }
 }
 
-export function plainProblemSummary(notes) {
+export function plainProblemSummary(notes, language = "en") {
   const cleaned = String(notes || "").replace(/\s+/g, " ").trim();
-  if (!cleaned) return "We’ll shape the work around the challenge and priorities you share with us.";
-  const sentences = cleaned.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [cleaned];
+  if (!cleaned) return t("problem.empty", language);
+  const sentences = cleaned.match(/[^.!?؟]+[.!?؟]+|[^.!?؟]+$/g) || [cleaned];
   const summary = sentences.slice(0, 3).map((sentence) => sentence.trim()).join(" ").trim();
   if (summary.length <= 420) return summary;
   const cut = summary.slice(0, 417).lastIndexOf(" ");
@@ -46,82 +50,88 @@ function parseLocalDate(value) {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-function displayDate(date) {
-  return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" }).format(date);
+function displayDate(date, language) {
+  return new Intl.DateTimeFormat(localeFor(language), { month: "long", day: "numeric", year: "numeric" }).format(date);
 }
 
-export function formatTimeline(startDate, weeks) {
+export function formatTimeline(startDate, weeks, language = "en") {
   const start = parseLocalDate(startDate);
-  if (!start) return "Start date to be confirmed";
+  if (!start) return t("timeline.confirm", language);
   const duration = Math.max(0, safeNumber(weeks));
   const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + Math.round(duration * 7));
-  const weekLabel = `${duration} ${duration === 1 ? "week" : "weeks"}`;
-  return `${displayDate(start)} — ${displayDate(end)} · ${weekLabel}`;
+  const weekLabel = language === "ar"
+    ? `${new Intl.NumberFormat(localeFor(language)).format(duration)} ${duration === 1 ? t("timeline.week", language) : t("timeline.weeks", language)}`
+    : `${duration} ${duration === 1 ? t("timeline.week", language) : t("timeline.weeks", language)}`;
+  return `${displayDate(start, language)} — ${displayDate(end, language)} · ${weekLabel}`;
 }
 
-function listWithAnd(items) {
-  if (items.length < 2) return items[0] || "the agreed services";
+function listWithAnd(items, language) {
+  if (items.length < 2) return items[0] || (language === "ar" ? "الخدمات المتفق عليها" : "the agreed services");
+  if (language === "ar") return items.length === 2 ? `${items[0]} و${items[1]}` : `${items.slice(0, -1).join("، ")}، و${items.at(-1)}`;
   if (items.length === 2) return `${items[0]} and ${items[1]}`;
-  return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
+  return `${items.slice(0, -1).join(", ")}, and ${items.at(-1)}`;
 }
 
 export function buildProposalText(data) {
+  const language = data.language === "ar" ? "ar" : "en";
   const pricing = computePricing(data.services || [], data.discount);
   const currency = data.currency || "USD";
-  const client = data.clientName?.trim() || "Client name";
-  const company = data.company?.trim() || "Company";
+  const client = data.clientName?.trim() || t("proposal.fallbackClient", language);
+  const company = data.company?.trim() || t("proposal.fallbackCompany", language);
   const serviceNames = pricing.lines.map((line) => line.name?.trim()).filter(Boolean);
   const scope = pricing.lines.length
     ? pricing.lines.map((line) => {
-        const name = line.name?.trim() || "Service";
+        const name = line.name?.trim() || t("copy.serviceFallback", language);
         const description = line.description?.trim() ? ` — ${line.description.trim()}` : "";
-        return `• ${name}${description} | ${line.quantity} × ${formatCurrency(line.unitPrice, currency)} = ${formatCurrency(line.amount, currency)}`;
+        const quantity = new Intl.NumberFormat(localeFor(language)).format(line.quantity);
+        return `• ${name}${description} | ${quantity} × ${formatCurrency(line.unitPrice, currency, language)} = ${formatCurrency(line.amount, currency, language)}`;
       }).join("\n")
-    : "Scope to be agreed together.";
+    : t("copy.scopeFallback", language);
   const discountLine = pricing.discountPercent > 0
-    ? `Discount (${pricing.discountPercent}%): −${formatCurrency(pricing.discountAmount, currency)}\n`
+    ? `${t("proposal.discount", language, { value: new Intl.NumberFormat(localeFor(language)).format(pricing.discountPercent) })}: −${formatCurrency(pricing.discountAmount, currency, language)}\n`
     : "";
-  const paymentTerms = data.paymentTerms?.trim() || "Payment terms to be agreed.";
-  const customTerms = data.termsAndConditions?.trim() || "No additional terms specified.";
+  const paymentTerms = data.paymentTerms?.trim() || t("copy.paymentFallback", language);
+  const customTerms = data.termsAndConditions?.trim() || t("copy.termsFallback", language);
+  const solution = serviceNames.length
+    ? t("solution.prefix", language, { services: listWithAnd(serviceNames, language) })
+    : t("solution.empty", language);
   const sections = [
-    `PROPOSAL FOR ${company.toUpperCase()}`,
-    `Prepared for ${client}`,
+    t("copy.title", language, { company: company.toLocaleUpperCase(localeFor(language)) }),
+    t("copy.preparedFor", language, { client }),
     "",
-    "THE CHALLENGE",
-    plainProblemSummary(data.notes),
+    t("copy.challenge", language).toLocaleUpperCase(localeFor(language)),
+    plainProblemSummary(data.notes, language),
     "",
-    "PROPOSED SOLUTION",
-    serviceNames.length
-      ? `We’ll address your priorities with a focused engagement covering ${listWithAnd(serviceNames)}. The work is shaped around the needs and outcomes described in your brief.`
-      : "We’ll shape a focused engagement around the needs and outcomes described in your brief.",
+    t("copy.solution", language).toLocaleUpperCase(localeFor(language)),
+    solution,
     "",
-    "SCOPE",
+    t("copy.scope", language).toLocaleUpperCase(localeFor(language)),
     scope,
     "",
-    "INVESTMENT",
-    `Subtotal: ${formatCurrency(pricing.subtotal, currency)}`,
+    t("copy.investment", language).toLocaleUpperCase(localeFor(language)),
+    `${t("copy.subtotal", language)}: ${formatCurrency(pricing.subtotal, currency, language)}`,
     discountLine.trimEnd(),
-    `Total: ${formatCurrency(pricing.total, currency)}`,
+    `${t("copy.total", language)}: ${formatCurrency(pricing.total, currency, language)}`,
     "",
-    "TIMELINE",
-    formatTimeline(data.startDate, data.weeks),
+    t("copy.timeline", language).toLocaleUpperCase(localeFor(language)),
+    formatTimeline(data.startDate, data.weeks, language),
     "",
-    "PAYMENT TERMS",
+    t("copy.paymentTerms", language).toLocaleUpperCase(localeFor(language)),
     paymentTerms,
     "",
-    "TERMS & CONDITIONS",
+    t("copy.terms", language).toLocaleUpperCase(localeFor(language)),
     customTerms,
     "",
-    "NEXT STEP",
-    "Review this proposal and reply with approval to confirm the scope and start date.",
+    t("copy.nextStep", language).toLocaleUpperCase(localeFor(language)),
+    t("copy.nextStepText", language),
   ];
   if (data.includeSignature !== false) {
     sections.push(
       "",
-      "ACCEPTANCE & SIGNATURES",
-      `Client: ${client} · ${company}`,
-      "Client signature: ______________________________    Date: ______________",
-      "Service provider signature: _____________________    Date: ______________",
+      t("copy.acceptance", language).toLocaleUpperCase(localeFor(language)),
+      t("copy.client", language, { client, company }),
+      `${t("copy.clientSignature", language)}: ______________________________    ${t("proposal.signatureDate", language)}: ______________`,
+      `${t("copy.providerSignature", language)}: _____________________    ${t("proposal.signatureDate", language)}: ______________`,
     );
   }
   return sections.filter((line, index, lines) => !(line === "" && lines[index - 1] === "")).join("\n").trim();
