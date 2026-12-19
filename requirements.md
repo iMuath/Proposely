@@ -1,21 +1,15 @@
 # Requirements — Proposely Proposal Studio
 
 ## Product goal
-Help a consultant or studio draft a clean, client-ready one-page proposal from a brief, scope, and commercial terms. The result updates live and can be copied as plain text for an email or document.
+Help consultants and studios draft a clean, client-ready proposal from a brief, scope, and commercial terms. The proposal updates live, can be copied as plain text, printed, and downloaded as a PDF.
 
-## Inputs
-- Client name, company, and pasted notes describing the client's problem.
-- A dynamically editable list of service rows, each with name, description, quantity, and unit price; users can add and remove rows.
-- Start date, duration in weeks, payment terms, and discount percentage.
-- Currency selection to make service prices explicit.
+## Inputs and preferences
+Client name, company, and pasted problem notes are editable. Service rows can be added or removed and include name, description, quantity, and unit price. Users set the start date, duration in weeks, payment terms, discount percentage, and currency. A selectable brand aesthetic changes the proposal's visual style. Users can write custom terms and conditions, and can include or omit the proposal's client/provider signature block.
 
-## Live proposal
-- One-page proposal with a plain-language problem summary, proposed solution, itemized scope, pricing table, subtotal, discount, total, timeline, payment terms, and a clear next step.
-- Any edits to inputs, service rows, quantities, rates, discount, dates, or currency immediately update the proposal.
-- Copy as text includes all proposal sections and pricing, in a format suitable for pasting into email or a document. Show a clear copied confirmation.
-- Prefill a realistic sample client, brief, scope, dates, terms, and discount so the product is demonstrable on first open.
+## Live proposal and exports
+The live one-page proposal includes a plain-language problem summary, proposed solution, itemized scope, pricing table, subtotal, discount, total, timeline, payment terms, custom terms and conditions, next step, and optional acceptance/signature lines. Every field and style choice updates the preview immediately. Copy as text includes the current terms and, when enabled, signature lines. Export to PDF downloads a styled PDF using the selected aesthetic and current proposal values. Print remains available as a separate action.
+
+A realistic sample client, brief, scope, timeline, payment terms, discount, and starting terms are prefilled for demonstration. The starting terms are editable sample language, not legal advice.
 
 ## Design and boundaries
-- Clean, professional, editorial consulting-studio styling, readable on desktop and mobile.
-- No sign-in, server, or database required; edits are local to the browser session.
-- Pricing arithmetic must not allow negative quantity/rate/discount values; discount must be bounded from 0% to 100%; invalid numbers resolve safely.
+The interface is clean, professional, editorial by default, and usable on desktop and mobile. Multiple contrasting proposal aesthetics are available while the app's editing controls remain consistent. No sign-in, server, or database is required; edits remain in the browser session. Pricing clamps negative quantities/rates and bounds discounts between 0% and 100%; invalid numbers resolve safely.

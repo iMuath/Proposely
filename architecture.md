@@ -1,30 +1,26 @@
 # Architecture & Design — Proposely
 
 ## Product
-A client-side, live proposal studio: editable brief and services on the left, polished one-page proposal on the right. No login, persistence, server, or database is required; all input stays in the browser session. Build with semantic HTML, CSS, and native JavaScript modules on Vite. Separate pricing/date/text transformations into a pure module so calculation behavior can be tested with Node's built-in test runner.
+A client-side, live proposal studio: editable brief and services on the left, polished one-page proposal on the right. No login, persistence, server, or database is required; all input stays in the browser session. Build with semantic HTML, CSS, and native JavaScript modules on Vite. Pricing/date/text transformations remain in a pure module tested with Node's built-in test runner. Four proposal theme definitions are shared between live-preview styling and the PDF export module so the chosen aesthetic is consistent across outputs.
 
 ## Confirmed visual direction
-The user-approved direction is clean and professional. Three internal directions considered: editorial consulting studio (0.06), warm modern business software (0.04), and monochrome stationery (0.03). Chosen: editorial consulting studio, expressed as a practical studio workspace rather than a marketing site.
+The original approved direction is clean and professional. Proposely uses an editorial consulting-studio workspace by default, with additional contrasting proposal aesthetics for different brands.
 
 - **Design movement:** Contemporary editorial / boutique consulting stationery, with restrained SaaS interaction patterns.
 - **Core principles:** Readability before decoration; details feel easy to edit; the proposal reads like a finished document; financial information is transparent.
-- **Color philosophy:** Warm paper and ink make the proposal inviting and print-friendly; a saturated periwinkle-blue gives controls and active states a confident, unmistakable signal; muted sage marks completion and trust.
-- **Layout paradigm:** A full-height, fixed-feeling workbench with a compact scrolling input rail and a generous proposal canvas; on small screens the form stacks above the paper.
-- **Signature elements:** Subtle paper grain/grid texture in the workspace; an outlined document glyph as the wordmark mark; a cobalt accent rule and section numbers on the proposal.
-- **Interaction philosophy:** Changes appear immediately, without a save state; fields remain native and forgiving; added line items are easy to spot and remove; copy confirms success inline.
-- **Animation:** Short opacity/translate transitions for copy status and added/removed rows; no looping motion or movement that distracts from typing.
-- **Typography system:** Inter/system sans for controls and utility text; a refined Georgia/serif headline on the paper for an editorial contrast. Strong section hierarchy and tabular numerals for prices.
-- **Brand essence:** A small, thoughtful tool for consultants and independent studios to turn a client brief into a clear proposal quickly; precise, calm, capable.
+- **Color philosophy:** Warm paper and ink make the default proposal inviting and print-friendly; alternate themes cover crisp teal, craft-inspired terracotta, and high-contrast dark/lime.
+- **Layout paradigm:** Full-height workbench with compact scrolling input rail and generous proposal canvas; form stacks above the document on small screens.
+- **Signature elements:** Subtle workspace texture; outlined document wordmark; cobalt section markers in the default Editorial theme; theme color swatches mirror each document's signature accent.
+- **Interaction philosophy:** Changes appear immediately; fields remain native and forgiving; service items are easy to add/remove; exports acknowledge completion inline.
+- **Animation:** Short opacity/translate transitions for copy/export status and added rows; no looping motion.
+- **Typography system:** DM Sans/system sans for controls; a refined serif headline in Editorial and Warm themes; Modern/Bold use a sans display voice; tabular numerals for prices.
+- **Brand essence:** A small tool for consultants and independent studios to turn client briefs into clear proposals quickly; precise, calm, capable.
 - **Brand voice:** Direct, warm, and specific. Example: “A clearer brief. A better first draft.” “Your proposal is ready to share.”
-- **Wordmark & logo:** A compact outlined page with a folded corner paired with the word “Proposely”; rendered as lightweight inline SVG/CSS, not a generic icon font.
-- **Signature brand color:** Cobalt/periwinkle blue `#5968D9`.
+- **Wordmark & logo:** Compact outlined page with a folded corner paired with “Proposely”; rendered with lightweight inline SVG/CSS.
+- **Signature brand color:** Cobalt/periwinkle blue `#5968D9` for the default theme.
 
 ## Structure
-- `index.html`: accessible app shell, page metadata, route manifest served from `public/manus-routes.json`.
-- `src/main.js`: initial sample state, DOM bindings, dynamic service rows, live preview rendering and copy action.
-- `src/proposal.js`: pure formatting, date range, pricing and plain-text proposal functions.
-- `src/styles.css`: responsive split workspace and print-like proposal styling.
-- `tests/proposal.test.js`: deterministic tests for price calculations, discount bounds, and text output.
+`index.html` is the app shell and `public/manus-routes.json` is the route manifest. `src/main.js` owns sample state, DOM bindings, dynamic service rows, live preview, and export/copy actions. `src/proposal.js` owns pure pricing, text, and timeline helpers. `src/themes.js` centralizes brand palettes. `src/pdf.js` creates vector PDFs in the browser with jsPDF. `src/styles.css` styles the responsive editor and themed proposal. `tests/proposal.test.js` covers financial rules, dates, text, and PDF output.
 
 ## Runtime
-Vite serves the root app on port 3000 and builds to `dist/`. No runtime services or user credentials are needed. `pnpm` is pinned in `package.json`; lifecycle script permissions are declared in `pnpm-workspace.yaml`.
+Vite serves port 3000 and builds to `dist/`. `pnpm` is pinned. The app requires no runtime services or credentials; jsPDF is bundled for direct PDF downloads.

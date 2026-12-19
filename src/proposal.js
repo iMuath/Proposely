@@ -82,7 +82,8 @@ export function buildProposalText(data) {
     ? `Discount (${pricing.discountPercent}%): −${formatCurrency(pricing.discountAmount, currency)}\n`
     : "";
   const paymentTerms = data.paymentTerms?.trim() || "Payment terms to be agreed.";
-  return [
+  const customTerms = data.termsAndConditions?.trim() || "No additional terms specified.";
+  const sections = [
     `PROPOSAL FOR ${company.toUpperCase()}`,
     `Prepared for ${client}`,
     "",
@@ -108,7 +109,20 @@ export function buildProposalText(data) {
     "PAYMENT TERMS",
     paymentTerms,
     "",
+    "TERMS & CONDITIONS",
+    customTerms,
+    "",
     "NEXT STEP",
     "Review this proposal and reply with approval to confirm the scope and start date.",
-  ].filter((line, index, lines) => !(line === "" && lines[index - 1] === "")).join("\n").trim();
+  ];
+  if (data.includeSignature !== false) {
+    sections.push(
+      "",
+      "ACCEPTANCE & SIGNATURES",
+      `Client: ${client} · ${company}`,
+      "Client signature: ______________________________    Date: ______________",
+      "Service provider signature: _____________________    Date: ______________",
+    );
+  }
+  return sections.filter((line, index, lines) => !(line === "" && lines[index - 1] === "")).join("\n").trim();
 }

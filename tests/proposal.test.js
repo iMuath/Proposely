@@ -1,8 +1,25 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildProposalText, computePricing, formatTimeline, plainProblemSummary } from "../src/proposal.js";
+import { createProposalPdf } from "../src/pdf.js";
+import { getTheme, THEMES } from "../src/themes.js";
 
- test("calculates item totals, subtotal, discount and net total", () => {
+const example = {
+  clientName: "Mara Chen",
+  company: "Fieldwork Coffee",
+  notes: "Our website is hard to update and no longer reflects the quality of the shop.",
+  services: [{ name: "Website refresh", description: "Design and build", quantity: 1, unitPrice: 2200 }],
+  discount: 5,
+  currency: "USD",
+  startDate: "2026-12-28",
+  weeks: 3,
+  paymentTerms: "50% upfront, balance on delivery.",
+  termsAndConditions: "This proposal is valid for 30 days.",
+  includeSignature: true,
+  theme: "editorial",
+};
+
+test("calculates item totals, subtotal, discount and net total", () => {
   const result = computePricing([
     { name: "Design", quantity: 2, unitPrice: 1250 },
     { name: "Research", quantity: 1, unitPrice: 800 },
@@ -36,23 +53,36 @@ test("formats a date range from a local start date and duration", () => {
   assert.equal(formatTimeline("", 2), "Start date to be confirmed");
 });
 
-test("builds copy-ready proposal text including scope and totals", () => {
-  const text = buildProposalText({
-    clientName: "Mara Chen",
-    company: "Fieldwork Coffee",
-    notes: "Our website is hard to update and no longer reflects the quality of the shop.",
-    services: [{ name: "Website refresh", description: "Design and build", quantity: 1, unitPrice: 2200 }],
-    discount: 5,
-    currency: "USD",
-    startDate: "2026-12-28",
-    weeks: 3,
-    paymentTerms: "50% upfront, balance on delivery.",
-  });
+test("includes custom terms and signatures in copy-ready proposal text", () => {
+  const text = buildProposalText(example);
   assert.match(text, /PROPOSAL FOR FIELDWORK COFFEE/);
   assert.match(text, /Website refresh — Design and build/);
   assert.match(text, /Subtotal: \$2,200\.00/);
   assert.match(text, /Discount \(5%\): −\$110\.00/);
   assert.match(text, /Total: \$2,090\.00/);
   assert.match(text, /50% upfront, balance on delivery\./);
-  assert.match(text, /NEXT STEP/);
+  assert.match(text, /TERMS & CONDITIONS[\s\S]*This proposal is valid for 30 days/);
+  assert.match(text, /ACCEPTANCE & SIGNATURES/);
+  assert.match(text, /Client signature/);
+});
+
+test("omits the signature lines when the option is disabled", () => {
+  const text = buildProposalText({ ...example, includeSignature: false });
+  assert.doesNotMatch(text, /ACCEPTANCE & SIGNATURES/);
+  assert.match(text, /TERMS & CONDITIONS/);
+});
+
+test("offers four named brand aesthetics and a safe fallback", () => {
+  assert.equal(THEMES.length, 4);
+  assert.deepEqual(THEMES.map((theme) => theme.name), ["Editorial", "Modern", "Warm", "Bold"]);
+  assert.equal(getTheme("unknown").id, "editorial");
+});
+
+test("exports a downloadable one-page PDF with the current theme", () => {
+  const pdf = createProposalPdf(example);
+  assert.equal(pdf.pageCount, 1);
+  assert.equal(pdf.filename, "Fieldwork-Coffee-proposal.pdf");
+  assert.match(Buffer.from(pdf.bytes).subarray(0, 8).toString("latin1"), /^%PDF-1\./);
+  const themed = createProposalPdf({ ...example, theme: "warm" });
+  assert.equal(themed.pageCount, 1);
 });
