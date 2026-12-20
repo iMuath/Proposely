@@ -18,6 +18,16 @@ function setTextColor(doc, hex) {
   doc.setTextColor(...rgb(hex));
 }
 
+function drawLogo(doc, dataUrl, x, y, maxWidth, maxHeight) {
+  if (!dataUrl) return;
+  const { width: sourceWidth, height: sourceHeight } = doc.getImageProperties(dataUrl);
+  if (!sourceWidth || !sourceHeight) return;
+  const scale = Math.min(maxWidth / sourceWidth, maxHeight / sourceHeight);
+  const width = sourceWidth * scale;
+  const height = sourceHeight * scale;
+  doc.addImage(dataUrl, "PNG", x + (maxWidth - width) / 2, y + (maxHeight - height) / 2, width, height, undefined, "FAST");
+}
+
 function listServices(services, language) {
   const names = services.map((service) => service.name?.trim()).filter(Boolean);
   if (!names.length) return t("solution.empty", language);
@@ -114,8 +124,19 @@ export function createProposalPdf(data, arabicFontBase64 = null) {
   setFont(regularFont, "bold");
   doc.setFontSize(rtl ? 9 : 8);
   setThemeColor(theme.muted);
-  putText("PROPOSELY  /  PROJECT PROPOSAL", rtl ? PAGE_W - MARGIN : MARGIN, y);
-  putText(`${tr("proposal.number")} · 001`, rtl ? MARGIN : PAGE_W - MARGIN, y, rtl ? "left" : "right");
+  const logoBoxWidth = 24;
+  const logoBoxHeight = 12;
+  const logoBoxY = 10;
+  const providerLogoX = rtl ? PAGE_W - MARGIN - logoBoxWidth : MARGIN;
+  const clientLogoX = rtl ? MARGIN : PAGE_W - MARGIN - logoBoxWidth;
+  drawLogo(doc, data.providerLogo, providerLogoX, logoBoxY, logoBoxWidth, logoBoxHeight);
+  drawLogo(doc, data.clientLogo, clientLogoX, logoBoxY, logoBoxWidth, logoBoxHeight);
+  const startOffset = data.providerLogo ? logoBoxWidth + 4 : 0;
+  const endOffset = data.clientLogo ? logoBoxWidth + 4 : 0;
+  const startX = rtl ? PAGE_W - MARGIN - startOffset : MARGIN + startOffset;
+  const endX = rtl ? MARGIN + endOffset : PAGE_W - MARGIN - endOffset;
+  putText("PROPOSELY  /  PROJECT PROPOSAL", startX, y, rtl ? "right" : "left");
+  putText(`${tr("proposal.number")} · 001`, endX, y, rtl ? "left" : "right");
   y += 13;
 
   setFont(rtl ? arabicFont : titleFont, "normal");

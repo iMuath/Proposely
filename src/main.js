@@ -2,6 +2,7 @@ import { buildProposalText, computePricing, formatCurrency, formatTimeline, plai
 import { createProposalPdf } from "./pdf.js";
 import { THEMES } from "./themes.js";
 import { t } from "./i18n.js";
+import { logoFileToPngDataUrl } from "./logos.js";
 import "./styles.css";
 
 const icon = (name, size = 18) => {
@@ -29,7 +30,7 @@ const englishSample = {
   startDate: "2027-01-11", weeks: 5,
   paymentTerms: "50% to begin, 50% on delivery. Invoices are due within 14 days.",
   termsAndConditions: "This proposal is valid for 30 days. Changes outside the agreed scope will be quoted separately before work begins.",
-  includeSignature: true, discount: 8, currency: "USD", theme: "editorial",
+  includeSignature: true, discount: 8, currency: "USD", theme: "editorial", providerLogo: "", clientLogo: "",
 };
 
 const arabicSample = {
@@ -44,7 +45,7 @@ const arabicSample = {
   startDate: "2027-01-11", weeks: 5,
   paymentTerms: "50٪ عند البدء، و50٪ عند التسليم. تستحق الفواتير خلال 14 يومًا.",
   termsAndConditions: "يسري هذا العرض لمدة 30 يومًا. وتُسعّر أي تعديلات خارج النطاق المتفق عليه بصورة مستقلة قبل بدء العمل.",
-  includeSignature: true, discount: 8, currency: "USD", theme: "editorial",
+  includeSignature: true, discount: 8, currency: "USD", theme: "editorial", providerLogo: "", clientLogo: "",
 };
 
 const app = document.querySelector("#app");
@@ -55,6 +56,33 @@ let arabicFontBase64;
 const tr = (key, values) => t(key, state.language, values);
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
 const locale = () => state.language === "ar" ? "ar-SA" : "en-US";
+const logoAccept = "image/png,image/jpeg,image/webp";
+
+function logoInputMarkup(role) {
+  const provider = role === "providerLogo";
+  const inputId = provider ? "provider-logo-input" : "client-logo-input";
+  const label = tr(provider ? "logos.provider" : "logos.client");
+  const image = state[role]
+    ? `<img src="${escapeHtml(state[role])}" alt="${escapeHtml(label)}" />`
+    : `<span class="logo-empty">${tr("logos.empty")}</span>`;
+  return `<div class="logo-control">
+    <label class="field-label" for="${inputId}">${escapeHtml(label)}</label>
+    <div class="logo-preview" data-logo-preview="${role}">${image}</div>
+    <input class="text-input logo-file-input" id="${inputId}" type="file" accept="${logoAccept}" data-logo-input="${role}" aria-describedby="${inputId}-hint" />
+    <div class="logo-control-footer"><p class="logo-hint" id="${inputId}-hint">${tr("logos.hint")}</p><button class="logo-clear" type="button" data-clear-logo="${role}" ${state[role] ? "" : "hidden"}>${tr("logos.remove")}</button></div>
+  </div>`;
+}
+
+function updateLogoControl(role) {
+  const preview = document.querySelector(`[data-logo-preview="${role}"]`);
+  const clearButton = document.querySelector(`[data-clear-logo="${role}"]`);
+  if (!preview || !clearButton) return;
+  const label = tr(role === "providerLogo" ? "logos.provider" : "logos.client");
+  preview.innerHTML = state[role]
+    ? `<img src="${escapeHtml(state[role])}" alt="${escapeHtml(label)}" />`
+    : `<span class="logo-empty">${tr("logos.empty")}</span>`;
+  clearButton.hidden = !state[role];
+}
 
 function renderAppShell() {
   const dir = state.language === "ar" ? "rtl" : "ltr";
@@ -88,8 +116,12 @@ function renderAppShell() {
             <div class="section-heading"><span class="section-number">01</span><h2>${tr("theme.heading")}</h2></div>
             <div class="theme-options" id="theme-options" role="radiogroup" aria-label="${tr("theme.aria")}"></div>
           </section>
+          <section class="form-section logo-section">
+            <div class="section-heading"><span class="section-number">02</span><h2>${tr("logos.heading")}</h2></div>
+            <div class="logo-upload-grid" id="logo-controls">${logoInputMarkup("providerLogo")}${logoInputMarkup("clientLogo")}</div>
+          </section>
           <section class="form-section">
-            <div class="section-heading"><span class="section-number">02</span><h2>${tr("client.heading")}</h2></div>
+            <div class="section-heading"><span class="section-number">03</span><h2>${tr("client.heading")}</h2></div>
             <label class="field-label" for="client-name">${tr("client.name")}</label>
             <input class="text-input" id="client-name" name="clientName" data-root="clientName" value="${escapeHtml(state.clientName)}" placeholder="${tr("client.namePlaceholder")}" />
             <label class="field-label" for="company">${tr("client.company")}</label>
@@ -99,13 +131,13 @@ function renderAppShell() {
           </section>
 
           <section class="form-section services-section">
-            <div class="section-heading section-heading-between"><div class="section-title-wrap"><span class="section-number">03</span><h2>${tr("services.heading")}</h2></div><span id="service-count" class="count-pill"></span></div>
+            <div class="section-heading section-heading-between"><div class="section-title-wrap"><span class="section-number">04</span><h2>${tr("services.heading")}</h2></div><span id="service-count" class="count-pill"></span></div>
             <div id="services-list" class="services-list"></div>
             <button class="add-service" id="add-service" type="button">${icon("plus", 16)}<span>${tr("services.add")}</span></button>
           </section>
 
           <section class="form-section">
-            <div class="section-heading"><span class="section-number">04</span><h2>${tr("timeline.heading")}</h2></div>
+            <div class="section-heading"><span class="section-number">05</span><h2>${tr("timeline.heading")}</h2></div>
             <div class="field-row">
               <div class="field-grow"><label class="field-label" for="start-date">${tr("timeline.startDate")}</label><div class="input-icon-wrap">${icon("calendar", 15)}<input class="text-input date-input" id="start-date" name="startDate" data-root="startDate" type="date" value="${escapeHtml(state.startDate)}" /></div></div>
               <div class="field-weeks"><label class="field-label" for="weeks">${tr("timeline.duration")}</label><div class="number-with-suffix"><input class="text-input" id="weeks" name="weeks" data-root="weeks" type="number" min="0" step="1" value="${escapeHtml(state.weeks)}" /><span>${tr("timeline.weeks")}</span></div></div>
@@ -113,7 +145,7 @@ function renderAppShell() {
           </section>
 
           <section class="form-section">
-            <div class="section-heading"><span class="section-number">05</span><h2>${tr("payment.heading")}</h2></div>
+            <div class="section-heading"><span class="section-number">06</span><h2>${tr("payment.heading")}</h2></div>
             <div class="field-row field-row-terms">
               <div class="field-grow"><label class="field-label" for="discount">${tr("payment.discount")}</label><div class="number-with-suffix"><input class="text-input" id="discount" name="discount" data-root="discount" type="number" min="0" max="100" step="1" value="${escapeHtml(state.discount)}" /><span>%</span></div></div>
               <div class="field-grow"><label class="field-label" for="currency">${tr("payment.currency")}</label><select class="text-input select-input" id="currency" name="currency" data-root="currency"><option value="USD">USD · $</option><option value="EUR">EUR · €</option><option value="GBP">GBP · £</option><option value="CAD">CAD · $</option><option value="AUD">AUD · $</option></select></div>
@@ -122,7 +154,7 @@ function renderAppShell() {
             <textarea class="text-input textarea-terms" id="payment-terms" name="paymentTerms" data-root="paymentTerms" rows="3" placeholder="${tr("payment.placeholder")}">${escapeHtml(state.paymentTerms)}</textarea>
           </section>
           <section class="form-section last-section">
-            <div class="section-heading"><span class="section-number">06</span><h2>${tr("terms.heading")}</h2></div>
+            <div class="section-heading"><span class="section-number">07</span><h2>${tr("terms.heading")}</h2></div>
             <label class="field-label" for="custom-terms">${tr("terms.label")}</label>
             <textarea class="text-input textarea-custom-terms" id="custom-terms" name="termsAndConditions" data-root="termsAndConditions" rows="4" placeholder="${tr("terms.placeholder")}">${escapeHtml(state.termsAndConditions)}</textarea>
             <p class="terms-helper">${tr("terms.helper")}</p>
@@ -202,13 +234,15 @@ function renderProposal() {
   const customTerms = state.termsAndConditions.trim() || tr("proposal.fallbackTerms");
   const dateLine = formatTimeline(state.startDate, state.weeks, state.language);
   const proposalDate = new Intl.DateTimeFormat(locale(), { month: "long", day: "numeric", year: "numeric" }).format(new Date());
+  const providerLogo = state.providerLogo ? `<img class="proposal-logo" src="${escapeHtml(state.providerLogo)}" alt="${escapeHtml(tr("logos.provider"))}" />` : "";
+  const clientLogo = state.clientLogo ? `<img class="proposal-logo" src="${escapeHtml(state.clientLogo)}" alt="${escapeHtml(tr("logos.client"))}" />` : "";
   const signatureBlock = state.includeSignature ? `
     <section class="acceptance-block"><div class="acceptance-title">${tr("proposal.acceptance")}</div><div class="signature-grid">
       <div><div class="signature-line"></div><div class="signature-name">${escapeHtml(clientName)} · ${escapeHtml(company)}</div><div class="signature-line-label">${tr("proposal.clientSignature")}</div></div>
       <div><div class="signature-line"></div><div class="signature-name">${tr("proposal.provider")}</div><div class="signature-line-label">${tr("proposal.signatureDate")}</div></div>
     </div></section>` : "";
   document.querySelector("#proposal-preview").innerHTML = `
-    <div class="proposal-topline"><div class="proposal-overline">${tr("proposal.for")}</div><div class="proposal-doc-number">${tr("proposal.number")} <span>·</span> 001</div></div>
+    <div class="proposal-topline"><div class="proposal-meta-start">${providerLogo}<div class="proposal-overline">${tr("proposal.for")}</div></div><div class="proposal-meta-end"><div class="proposal-doc-number">${tr("proposal.number")} <span>·</span> 001</div>${clientLogo}</div></div>
     <h2 class="proposal-title">${tr("proposal.title")}</h2>
     <div class="proposal-client-row"><div><div class="proposal-company">${escapeHtml(company)}</div><div class="proposal-client">${tr("proposal.preparedFor", { client: escapeHtml(clientName) })}</div></div><div class="proposal-date">${escapeHtml(proposalDate)}</div></div>
     <div class="proposal-rule"></div>
@@ -275,16 +309,45 @@ function bindEvents() {
       markSampleEdited();
     }
     if (target.dataset.root === "currency") renderServices();
-    renderProposal();
+    if (target.type !== "file") renderProposal();
   });
 
-  document.querySelector("#proposal-form").addEventListener("change", (event) => {
+  document.querySelector("#proposal-form").addEventListener("change", async (event) => {
+    const logoInput = event.target;
+    if (logoInput.dataset.logoInput) {
+      const role = logoInput.dataset.logoInput;
+      const file = logoInput.files?.[0];
+      if (!file || !["providerLogo", "clientLogo"].includes(role)) return;
+      try {
+        state[role] = await logoFileToPngDataUrl(file);
+        markSampleEdited();
+        updateLogoControl(role);
+        renderProposal();
+      } catch (error) {
+        const key = error.message === "unsupported-format" ? "logos.unsupported" : error.message === "file-too-large" ? "logos.tooLarge" : "logos.processError";
+        showToast(tr(key));
+      } finally {
+        logoInput.value = "";
+      }
+      return;
+    }
     if (event.target.dataset.root === "currency" || event.target.dataset.root === "includeSignature") {
       state[event.target.dataset.root] = event.target.type === "checkbox" ? event.target.checked : event.target.value;
       markSampleEdited();
       if (event.target.dataset.root === "currency") renderServices();
       renderProposal();
     }
+  });
+
+  document.querySelector("#logo-controls").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-clear-logo]");
+    if (!button) return;
+    const role = button.dataset.clearLogo;
+    if (!["providerLogo", "clientLogo"].includes(role)) return;
+    state[role] = "";
+    markSampleEdited();
+    updateLogoControl(role);
+    renderProposal();
   });
 
   document.querySelector("#theme-options").addEventListener("click", (event) => {
