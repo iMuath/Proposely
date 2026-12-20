@@ -2,12 +2,16 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test-and-build:
@@ -37,3 +41,11 @@ jobs:
 
       - name: Build production site
         run: pnpm build
+
+      - name: Upload production build
+        uses: actions/upload-artifact@v4
+        with:
+          name: proposely-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7

@@ -1,99 +1,92 @@
 # Proposely
 
-Proposely is a browser-based proposal generator for creating polished, one-page client proposals in English or Arabic. It supports Arabic right-to-left (RTL) layout and Arabic PDF export with a bundled Arabic font.
-
-<!-- Replace OWNER/REPOSITORY in the build badge after connecting this project to GitHub. -->
-[![Build](https://github.com/OWNER/REPOSITORY/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/OWNER/REPOSITORY/actions/workflows/ci.yml)
+[![CI](https://github.com/iMuath/Proposely/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/iMuath/Proposely/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-not%20specified-lightgrey)](#license)
-[![Version](https://img.shields.io/badge/version-v1.0.0-blue)](./package.json)
+[![Version](https://img.shields.io/badge/version-1.0.0-blue)](./package.json)
+
+**Create polished, one-page client proposals in minutes.** Proposely is a browser-based proposal generator with English and Arabic interfaces, right-to-left (RTL) support, and PDF export.
+
+- **Live app:** [proposely-39xtvngh.manus.space](https://proposely-39xtvngh.manus.space)
+- **Install and run locally:** [INSTALL.md](INSTALL.md)
+- **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Features
 
-- English and Arabic interface with RTL layout for Arabic.
-- Client name, company, and client problem notes.
-- Addable service line items with descriptions, quantities, and unit prices.
-- Live subtotal, percentage discount, and total calculations.
-- Proposal summary, solution, scope, timeline, payment terms, and next step.
-- Custom terms, optional signature block, and multiple visual themes.
-- Separate optional provider and client logo uploads, each with independent 50–150% size and header start/center/end placement controls. Logos appear in the live preview and PDF. PNG, JPEG, and WebP images up to 5 MB are normalized locally; logos are kept only in the current browser session.
-- Copy proposal text and export a one-page PDF.
-- Sample client data to explore the proposal workflow.
+- English and Arabic UI, including an RTL layout for Arabic.
+- Client name, company, and problem notes, converted into a plain-language proposal summary.
+- Editable service rows with descriptions, quantities, and unit prices; live subtotals, discounts, and totals.
+- Timeline, payment terms, custom terms and conditions, and an optional signature block.
+- Four visual themes: Editorial, Modern, Warm, and Bold.
+- Separate provider and client logo uploads. Control each logo independently from 50% to 150% and place it at the start, center, or end of the header. PNG, JPEG, and WebP are supported (up to 5 MB); logos are fitted without cropping and included in the live preview and PDF.
+- One-page PDF export, including Arabic text, and a copy-as-text option.
+- Sample client data to explore the workflow.
 
-## Requirements
+## Quick start
 
-- Node.js 22 or newer.
-- pnpm 11.25.0 (the repository pins this version in `package.json`).
-
-Enable Corepack and activate the pinned pnpm version:
+Requirements: **Node.js 22 or newer** and the repository-pinned **pnpm 11.25.0**. From a terminal:
 
 ```bash
+git clone https://github.com/iMuath/Proposely.git
+cd Proposely
 corepack enable
 corepack prepare pnpm@11.25.0 --activate
-```
-
-## Run locally
-
-Clone or download the repository, then run these commands from the project directory:
-
-```bash
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser. Keep the development server running in the terminal while using the app; press `Ctrl+C` to stop it.
+Open [http://localhost:3000](http://localhost:3000). Keep the development server running while using the app; press `Ctrl+C` to stop it.
 
-## Test and build
+For platform-specific notes, troubleshooting, tests, and production builds, see the [installation guide](INSTALL.md).
 
-Run the automated tests:
+## Automated checks
+
+GitHub Actions runs on every branch push, pull request targeting `main`, and manual workflow dispatch. The workflow installs the locked dependencies, runs the test suite, builds the production site, and uploads `dist/` as a downloadable artifact. See [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and the [Actions runs](https://github.com/iMuath/Proposely/actions).
+
+Run the same checks locally:
 
 ```bash
 pnpm test
-```
-
-Create a production build:
-
-```bash
 pnpm build
 ```
 
-The static production files are generated in `dist/`. The project does not currently require an application server or database. Hosting the build is a separate step; configure your chosen static host to serve the contents of `dist/`.
+The static production site is generated in `dist/`. CI prepares the artifact but does not deploy it. Publishing to a hosting provider is a separate step.
 
 ## Project structure
 
 ```text
 src/
-  main.js       App interface and interactions
-  i18n.js       English and Arabic translations
-  proposal.js   Proposal data, calculations, and localized formatting
-  pdf.js        PDF export and Arabic font handling
-  logos.js      Logo file validation and local image normalization
-  logo-layout.js Shared logo scaling and direction-aware placement
-  styles.css    Responsive styling and RTL layout
+  main.js          App interface and interactions
+  i18n.js          English and Arabic translations
+  proposal.js      Proposal data, calculations, and localized formatting
+  pdf.js           PDF export and Arabic font handling
+  logos.js         Logo validation and image normalization
+  logo-layout.js   Independent logo sizing and direction-aware placement
+  themes.js        Proposal visual themes
 public/
-  fonts/        Bundled Arabic font and license
-tests/
+  fonts/           Bundled Arabic font and license
+  manus-routes.json
+ tests/
   proposal.test.js
+.github/
+  workflows/ci.yml GitHub Actions tests and production build
 ```
 
-## Accuracy and review
+## Data and accuracy
 
-Amounts are calculated from the entered quantities and unit prices, with a percentage discount. Check client details, quantities, prices, dates, timeline, payment terms, and custom conditions before sharing a proposal. Invalid numeric input may resolve to zero, so review all number fields. Always inspect the exported PDF before sending it.
+Proposely does not require an account, application server, or database. Proposal content and uploaded logos are handled in the browser. Review names, quantities, rates, dates, discounts, payment terms, and custom conditions carefully, and inspect the exported PDF before sharing it. Invalid numeric input may resolve to zero.
 
 ## Publishing
 
-A successful local build does not publish the website. In Manus, saving a project checkpoint and publishing it are separate actions; publish the saved version from the project Dashboard. The current project configuration has automatic publishing disabled, so future changes require an explicit publish action. For other static hosts, deploy the generated `dist/` files according to the host's instructions.
+A successful local build or CI run does not publish the website. The live Manus-hosted version is linked above. Future Manus updates require saving a project checkpoint and publishing it as a separate action; automatic publishing is disabled. You can also deploy the generated `dist/` directory to another static host.
 
 ## Technology
 
-- Vite
-- JavaScript ES modules
-- jsPDF
-- pnpm
+Vite, JavaScript ES modules, jsPDF, and pnpm.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, testing, localization, and pull request guidance. GitHub issue forms are available for bug reports and feature requests.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development, localization, testing, and pull request guidance. Bug reports and feature requests can be submitted through the GitHub [issue forms](https://github.com/iMuath/Proposely/issues/new/choose).
 
 ## License
 
-No license has been specified for this repository, so the source code is not granted an open-source license. The license badge will remain “not specified” until the repository owner chooses and adds a license. The bundled Noto Naskh Arabic font includes its own license in `public/fonts/OFL.txt`.
+No open-source license has been specified for this repository. Until the owner adds one, the source code is not offered under an open-source license. The bundled Noto Naskh Arabic font includes its own license at [`public/fonts/OFL.txt`](public/fonts/OFL.txt).
