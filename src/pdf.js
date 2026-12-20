@@ -2,6 +2,7 @@ import { jsPDF } from "jspdf";
 import { computePricing, formatCurrency, formatTimeline, plainProblemSummary } from "./proposal.js";
 import { getTheme } from "./themes.js";
 import { t } from "./i18n.js";
+import { getLogoSettings } from "./logo-layout.js";
 
 const PAGE_W = 210;
 const PAGE_H = 297;
@@ -121,22 +122,33 @@ export function createProposalPdf(data, arabicFontBase64 = null) {
     doc.line(MARGIN, y, PAGE_W - MARGIN, y);
   };
 
+  const logoSlots = { left: [], center: [], right: [] };
+  const logoBoxWidth = 24;
+  const logoBoxHeight = 12;
+  for (const role of ["providerLogo", "clientLogo"]) {
+    if (!data[role]) continue;
+    const settings = getLogoSettings(data, role, language);
+    const scale = settings.scalePercent / 100;
+    logoSlots[settings.slot].push({ dataUrl: data[role], width: logoBoxWidth * scale, height: logoBoxHeight * scale });
+  }
+  const logoBandY = 7;
+  for (const [slot, logos] of Object.entries(logoSlots)) {
+    if (!logos.length) continue;
+    const gap = 4;
+    const groupWidth = logos.reduce((total, logo) => total + logo.width, 0) + gap * (logos.length - 1);
+    let x = slot === "left" ? MARGIN : slot === "right" ? PAGE_W - MARGIN - groupWidth : (PAGE_W - groupWidth) / 2;
+    for (const logo of logos) {
+      drawLogo(doc, logo.dataUrl, x, logoBandY + (18 - logo.height) / 2, logo.width, logo.height);
+      x += logo.width + gap;
+    }
+  }
+
   setFont(regularFont, "bold");
   doc.setFontSize(rtl ? 9 : 8);
   setThemeColor(theme.muted);
-  const logoBoxWidth = 24;
-  const logoBoxHeight = 12;
-  const logoBoxY = 10;
-  const providerLogoX = rtl ? PAGE_W - MARGIN - logoBoxWidth : MARGIN;
-  const clientLogoX = rtl ? MARGIN : PAGE_W - MARGIN - logoBoxWidth;
-  drawLogo(doc, data.providerLogo, providerLogoX, logoBoxY, logoBoxWidth, logoBoxHeight);
-  drawLogo(doc, data.clientLogo, clientLogoX, logoBoxY, logoBoxWidth, logoBoxHeight);
-  const startOffset = data.providerLogo ? logoBoxWidth + 4 : 0;
-  const endOffset = data.clientLogo ? logoBoxWidth + 4 : 0;
-  const startX = rtl ? PAGE_W - MARGIN - startOffset : MARGIN + startOffset;
-  const endX = rtl ? MARGIN + endOffset : PAGE_W - MARGIN - endOffset;
-  putText("PROPOSELY  /  PROJECT PROPOSAL", startX, y, rtl ? "right" : "left");
-  putText(`${tr("proposal.number")} · 001`, endX, y, rtl ? "left" : "right");
+  y = data.providerLogo || data.clientLogo ? 28 : 18;
+  putText("PROPOSELY  /  PROJECT PROPOSAL", rtl ? PAGE_W - MARGIN : MARGIN, y, rtl ? "right" : "left");
+  putText(`${tr("proposal.number")} · 001`, rtl ? MARGIN : PAGE_W - MARGIN, y, rtl ? "left" : "right");
   y += 13;
 
   setFont(rtl ? arabicFont : titleFont, "normal");

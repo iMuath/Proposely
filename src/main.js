@@ -3,6 +3,7 @@ import { createProposalPdf } from "./pdf.js";
 import { THEMES } from "./themes.js";
 import { t } from "./i18n.js";
 import { logoFileToPngDataUrl } from "./logos.js";
+import { getLogoSettings, normalizeLogoScale } from "./logo-layout.js";
 import "./styles.css";
 
 const icon = (name, size = 18) => {
@@ -31,6 +32,7 @@ const englishSample = {
   paymentTerms: "50% to begin, 50% on delivery. Invoices are due within 14 days.",
   termsAndConditions: "This proposal is valid for 30 days. Changes outside the agreed scope will be quoted separately before work begins.",
   includeSignature: true, discount: 8, currency: "USD", theme: "editorial", providerLogo: "", clientLogo: "",
+  providerLogoScale: 100, clientLogoScale: 100, providerLogoPosition: "start", clientLogoPosition: "end",
 };
 
 const arabicSample = {
@@ -46,6 +48,7 @@ const arabicSample = {
   paymentTerms: "50٪ عند البدء، و50٪ عند التسليم. تستحق الفواتير خلال 14 يومًا.",
   termsAndConditions: "يسري هذا العرض لمدة 30 يومًا. وتُسعّر أي تعديلات خارج النطاق المتفق عليه بصورة مستقلة قبل بدء العمل.",
   includeSignature: true, discount: 8, currency: "USD", theme: "editorial", providerLogo: "", clientLogo: "",
+  providerLogoScale: 100, clientLogoScale: 100, providerLogoPosition: "start", clientLogoPosition: "end",
 };
 
 const app = document.querySelector("#app");
@@ -62,6 +65,8 @@ function logoInputMarkup(role) {
   const provider = role === "providerLogo";
   const inputId = provider ? "provider-logo-input" : "client-logo-input";
   const label = tr(provider ? "logos.provider" : "logos.client");
+  const scaleKey = `${role}Scale`;
+  const positionKey = `${role}Position`;
   const image = state[role]
     ? `<img src="${escapeHtml(state[role])}" alt="${escapeHtml(label)}" />`
     : `<span class="logo-empty">${tr("logos.empty")}</span>`;
@@ -69,6 +74,13 @@ function logoInputMarkup(role) {
     <label class="field-label" for="${inputId}">${escapeHtml(label)}</label>
     <div class="logo-preview" data-logo-preview="${role}">${image}</div>
     <input class="text-input logo-file-input" id="${inputId}" type="file" accept="${logoAccept}" data-logo-input="${role}" aria-describedby="${inputId}-hint" />
+    <div class="logo-layout-controls">
+      <label class="field-label" for="${inputId}-scale">${tr("logos.size")}</label>
+      <div class="logo-scale-control"><input id="${inputId}-scale" type="range" min="50" max="150" step="10" value="${normalizeLogoScale(state[scaleKey])}" data-logo-setting="${scaleKey}" aria-describedby="${inputId}-scale-hint" /><output data-logo-scale-value="${role}">${normalizeLogoScale(state[scaleKey])}%</output></div>
+      <span class="logo-layout-hint" id="${inputId}-scale-hint">${tr("logos.sizeHint")}</span>
+      <label class="field-label" for="${inputId}-position">${tr("logos.position")}</label>
+      <select class="text-input select-input logo-position-select" id="${inputId}-position" data-logo-setting="${positionKey}"><option value="start" ${state[positionKey] === "start" ? "selected" : ""}>${tr("logos.position.start")}</option><option value="center" ${state[positionKey] === "center" ? "selected" : ""}>${tr("logos.position.center")}</option><option value="end" ${state[positionKey] === "end" ? "selected" : ""}>${tr("logos.position.end")}</option></select>
+    </div>
     <div class="logo-control-footer"><p class="logo-hint" id="${inputId}-hint">${tr("logos.hint")}</p><button class="logo-clear" type="button" data-clear-logo="${role}" ${state[role] ? "" : "hidden"}>${tr("logos.remove")}</button></div>
   </div>`;
 }
@@ -82,6 +94,20 @@ function updateLogoControl(role) {
     ? `<img src="${escapeHtml(state[role])}" alt="${escapeHtml(label)}" />`
     : `<span class="logo-empty">${tr("logos.empty")}</span>`;
   clearButton.hidden = !state[role];
+}
+
+function proposalLogoBand() {
+  const slots = { left: [], center: [], right: [] };
+  let maxScale = 0;
+  for (const role of ["providerLogo", "clientLogo"]) {
+    if (!state[role]) continue;
+    const settings = getLogoSettings(state, role, state.language);
+    maxScale = Math.max(maxScale, settings.scalePercent);
+    slots[settings.slot].push(`<img class="proposal-logo" src="${escapeHtml(state[role])}" alt="${escapeHtml(tr(role === "providerLogo" ? "logos.provider" : "logos.client"))}" style="--logo-scale:${settings.scalePercent / 100}" />`);
+  }
+  if (!maxScale) return "";
+  const slotMarkup = Object.entries(slots).map(([slot, images]) => `<div class="proposal-logo-slot logo-slot-${slot}">${images.join("")}</div>`).join("");
+  return `<div class="proposal-logo-band" style="--logo-band-height:${Math.round(42 * maxScale / 100)}px">${slotMarkup}</div>`;
 }
 
 function renderAppShell() {
@@ -234,15 +260,14 @@ function renderProposal() {
   const customTerms = state.termsAndConditions.trim() || tr("proposal.fallbackTerms");
   const dateLine = formatTimeline(state.startDate, state.weeks, state.language);
   const proposalDate = new Intl.DateTimeFormat(locale(), { month: "long", day: "numeric", year: "numeric" }).format(new Date());
-  const providerLogo = state.providerLogo ? `<img class="proposal-logo" src="${escapeHtml(state.providerLogo)}" alt="${escapeHtml(tr("logos.provider"))}" />` : "";
-  const clientLogo = state.clientLogo ? `<img class="proposal-logo" src="${escapeHtml(state.clientLogo)}" alt="${escapeHtml(tr("logos.client"))}" />` : "";
+  const logoBand = proposalLogoBand();
   const signatureBlock = state.includeSignature ? `
     <section class="acceptance-block"><div class="acceptance-title">${tr("proposal.acceptance")}</div><div class="signature-grid">
       <div><div class="signature-line"></div><div class="signature-name">${escapeHtml(clientName)} · ${escapeHtml(company)}</div><div class="signature-line-label">${tr("proposal.clientSignature")}</div></div>
       <div><div class="signature-line"></div><div class="signature-name">${tr("proposal.provider")}</div><div class="signature-line-label">${tr("proposal.signatureDate")}</div></div>
     </div></section>` : "";
   document.querySelector("#proposal-preview").innerHTML = `
-    <div class="proposal-topline"><div class="proposal-meta-start">${providerLogo}<div class="proposal-overline">${tr("proposal.for")}</div></div><div class="proposal-meta-end"><div class="proposal-doc-number">${tr("proposal.number")} <span>·</span> 001</div>${clientLogo}</div></div>
+    ${logoBand}<div class="proposal-topline"><div class="proposal-meta-start"><div class="proposal-overline">${tr("proposal.for")}</div></div><div class="proposal-meta-end"><div class="proposal-doc-number">${tr("proposal.number")} <span>·</span> 001</div></div></div>
     <h2 class="proposal-title">${tr("proposal.title")}</h2>
     <div class="proposal-client-row"><div><div class="proposal-company">${escapeHtml(company)}</div><div class="proposal-client">${tr("proposal.preparedFor", { client: escapeHtml(clientName) })}</div></div><div class="proposal-date">${escapeHtml(proposalDate)}</div></div>
     <div class="proposal-rule"></div>
@@ -299,6 +324,13 @@ function markSampleEdited() {
 function bindEvents() {
   document.querySelector("#proposal-form").addEventListener("input", (event) => {
     const target = event.target;
+    if (target.dataset.logoSetting && target.type === "range") {
+      state[target.dataset.logoSetting] = normalizeLogoScale(target.value);
+      const role = target.dataset.logoSetting.replace(/Scale$/, "");
+      const output = document.querySelector(`[data-logo-scale-value="${role}"]`);
+      if (output) output.textContent = `${state[target.dataset.logoSetting]}%`;
+      markSampleEdited();
+    }
     if (target.dataset.root) {
       state[target.dataset.root] = target.type === "checkbox" ? target.checked : target.value;
       markSampleEdited();
@@ -329,6 +361,13 @@ function bindEvents() {
       } finally {
         logoInput.value = "";
       }
+      return;
+    }
+    if (logoInput.dataset.logoSetting) {
+      const key = logoInput.dataset.logoSetting;
+      state[key] = key.endsWith("Scale") ? normalizeLogoScale(logoInput.value) : logoInput.value;
+      markSampleEdited();
+      renderProposal();
       return;
     }
     if (event.target.dataset.root === "currency" || event.target.dataset.root === "includeSignature") {

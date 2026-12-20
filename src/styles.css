@@ -397,15 +397,25 @@ html[dir="rtl"] .sample-spark { margin-right: 0; margin-left: 3px; }
 .logo-empty { padding: 4px; font-size: 8px; text-align: center; }
 .logo-file-input { padding: 6px; font-size: 9px; }
 .logo-file-input::file-selector-button { max-width: 100%; margin-inline-end: 5px; padding: 4px 5px; border: 1px solid #e3e3df; border-radius: 4px; background: #f8f8f5; color: #596168; font: inherit; cursor: pointer; }
+.logo-layout-controls { margin-top: 7px; }
+.logo-layout-controls .field-label { min-height: 0; margin: 7px 0 4px; font-size: 9px; }
+.logo-scale-control { display: flex; align-items: center; gap: 7px; }
+.logo-scale-control input[type="range"] { width: 100%; min-width: 0; accent-color: var(--accent); }
+.logo-scale-control output { min-width: 34px; color: #596168; font-size: 9px; font-variant-numeric: tabular-nums; text-align: end; }
+.logo-layout-hint { color: #999e9e; font-size: 8px; }
+.logo-position-select { height: 32px; padding-top: 5px; padding-bottom: 5px; font-size: 9px; }
 .logo-control-footer { display: flex; min-height: 28px; align-items: flex-start; justify-content: space-between; gap: 5px; }
 .logo-hint { margin: 5px 0 0; color: #999e9e; font-size: 8px; line-height: 1.4; }
 .logo-clear { flex: 0 0 auto; padding: 4px 0; border: 0; background: transparent; color: #a04747; font-size: 8px; }
 .logo-clear[hidden] { display: none; }
-.proposal-meta-start, .proposal-meta-end { display: flex; min-width: 0; align-items: center; gap: 10px; }
-.proposal-logo { display: block; max-width: 74px; max-height: 32px; object-fit: contain; flex: 0 0 auto; }
+.proposal-logo-band { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; min-height: var(--logo-band-height); margin-bottom: 7px; direction: ltr; }
+.proposal-logo-slot { display: flex; min-width: 0; align-items: center; gap: 6px; }
+.logo-slot-left { justify-content: flex-start; }
+.logo-slot-center { justify-content: center; }
+.logo-slot-right { justify-content: flex-end; }
+.proposal-logo { display: block; width: calc(78px * var(--logo-scale, 1)); height: calc(40px * var(--logo-scale, 1)); object-fit: contain; flex: 0 0 auto; }
 .proposal-meta-start .proposal-overline, .proposal-meta-end .proposal-doc-number { min-width: 0; }
 @media (max-width: 720px) {
   .logo-upload-grid { gap: 8px; }
-  .proposal-meta-start, .proposal-meta-end { gap: 6px; }
-  .proposal-logo { max-width: 54px; max-height: 28px; }
+  .proposal-logo { width: calc(68px * var(--logo-scale, 1)); height: calc(35px * var(--logo-scale, 1)); }
 }

@@ -5,6 +5,7 @@ import { buildProposalText, computePricing, formatCurrency, formatTimeline, plai
 import { createProposalPdf } from "../src/pdf.js";
 import { getTheme, THEMES } from "../src/themes.js";
 import { MAX_LOGO_FILE_BYTES, validateLogoFile } from "../src/logos.js";
+import { getLogoSettings, normalizeLogoScale } from "../src/logo-layout.js";
 
 const arabicFontBase64 = await readFile(new URL("../public/fonts/NotoNaskhArabic-Regular.ttf", import.meta.url), "base64");
 const example = {
@@ -111,6 +112,16 @@ test("accepts supported logo formats and rejects unsupported or oversized files"
   assert.throws(() => validateLogoFile({ type: "image/png", size: MAX_LOGO_FILE_BYTES + 1 }), /file-too-large/);
 });
 
+test("clamps logo scale and maps logical header positions for LTR and RTL", () => {
+  assert.equal(normalizeLogoScale(35), 50);
+  assert.equal(normalizeLogoScale(145), 150);
+  assert.equal(normalizeLogoScale("bad"), 100);
+  assert.equal(getLogoSettings({ providerLogoPosition: "start", providerLogoScale: 120 }, "providerLogo", "en").slot, "left");
+  assert.equal(getLogoSettings({ providerLogoPosition: "start", providerLogoScale: 120 }, "providerLogo", "ar").slot, "right");
+  assert.equal(getLogoSettings({ clientLogoPosition: "end", clientLogoScale: 80 }, "clientLogo", "ar").slot, "left");
+  assert.equal(getLogoSettings({ providerLogoPosition: "center", providerLogoScale: 80 }, "providerLogo", "en").slot, "center");
+});
+
 test("exports a downloadable one-page English PDF with the selected theme", () => {
   const pdf = createProposalPdf(example);
   assert.equal(pdf.pageCount, 1);
@@ -120,22 +131,29 @@ test("exports a downloadable one-page English PDF with the selected theme", () =
   assert.equal(themed.pageCount, 1);
 });
 
-test("embeds both optional logos in a one-page English PDF", () => {
+test("embeds independently sized and positioned logos in one-page PDFs for every theme and language", () => {
   const logo = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGP4DwQACfsD/fteaysAAAAASUVORK5CYII=";
-  const pdf = createProposalPdf({ ...example, providerLogo: logo, clientLogo: logo });
-  const rawPdf = Buffer.from(pdf.bytes).toString("latin1");
-  assert.equal(pdf.pageCount, 1);
-  assert.match(rawPdf, /\/Subtype \/Image/);
-  assert.match(rawPdf, /^%PDF-1\./);
-});
-
-test("embeds both optional logos in a one-page Arabic RTL PDF", () => {
-  const logo = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGP4DwQACfsD/fteaysAAAAASUVORK5CYII=";
-  const pdf = createProposalPdf({ ...example, language: "ar", providerLogo: logo, clientLogo: logo }, arabicFontBase64);
-  const rawPdf = Buffer.from(pdf.bytes).toString("latin1");
-  assert.equal(pdf.pageCount, 1);
-  assert.match(rawPdf, /\/Subtype \/Image/);
-  assert.match(rawPdf, /NotoNaskhArabic/);
+  const positions = ["start", "center", "end", "center"];
+  THEMES.forEach((theme, index) => {
+    const logoSettings = {
+      theme: theme.id,
+      providerLogo: logo,
+      clientLogo: logo,
+      providerLogoScale: 50 + index * 30,
+      clientLogoScale: 150 - index * 20,
+      providerLogoPosition: positions[index],
+      clientLogoPosition: positions[(index + 1) % positions.length],
+    };
+    const english = createProposalPdf({ ...example, ...logoSettings });
+    const arabic = createProposalPdf({ ...example, ...logoSettings, language: "ar" }, arabicFontBase64);
+    for (const pdf of [english, arabic]) {
+      const rawPdf = Buffer.from(pdf.bytes).toString("latin1");
+      assert.equal(pdf.pageCount, 1, `${theme.id} ${pdf === english ? "English" : "Arabic"}`);
+      assert.match(rawPdf, /\/Subtype \/Image/);
+      assert.match(rawPdf, /^%PDF-1\./);
+    }
+    assert.match(Buffer.from(arabic.bytes).toString("latin1"), /NotoNaskhArabic/);
+  });
 });
 
 test("exports a one-page Arabic PDF embedding the Arabic typeface and Unicode company filename", () => {

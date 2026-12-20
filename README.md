@@ -15,7 +15,7 @@ Proposely is a browser-based proposal generator for creating polished, one-page 
 - Live subtotal, percentage discount, and total calculations.
 - Proposal summary, solution, scope, timeline, payment terms, and next step.
 - Custom terms, optional signature block, and multiple visual themes.
-- Separate optional provider and client logo uploads, shown in the live preview and PDF. PNG, JPEG, and WebP images up to 5 MB are normalized locally; logos are kept only in the current browser session.
+- Separate optional provider and client logo uploads, each with independent 50–150% size and header start/center/end placement controls. Logos appear in the live preview and PDF. PNG, JPEG, and WebP images up to 5 MB are normalized locally; logos are kept only in the current browser session.
 - Copy proposal text and export a one-page PDF.
 - Sample client data to explore the proposal workflow.
 
@@ -67,6 +67,7 @@ src/
   proposal.js   Proposal data, calculations, and localized formatting
   pdf.js        PDF export and Arabic font handling
   logos.js      Logo file validation and local image normalization
+  logo-layout.js Shared logo scaling and direction-aware placement
   styles.css    Responsive styling and RTL layout
 public/
   fonts/        Bundled Arabic font and license
