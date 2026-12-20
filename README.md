@@ -2,6 +2,11 @@
 
 Proposely is a browser-based proposal generator for creating polished, one-page client proposals in English or Arabic. It supports Arabic right-to-left (RTL) layout and Arabic PDF export with a bundled Arabic font.
 
+<!-- Replace OWNER/REPOSITORY in the build badge after connecting this project to GitHub. -->
+[![Build](https://github.com/OWNER/REPOSITORY/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/OWNER/REPOSITORY/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-not%20specified-lightgrey)](#license)
+[![Version](https://img.shields.io/badge/version-v1.0.0-blue)](./package.json)
+
 ## Features
 
 - English and Arabic interface with RTL layout for Arabic.
@@ -63,7 +68,7 @@ src/
   styles.css    Responsive styling and RTL layout
 public/
   fonts/        Bundled Arabic font and license
- tests/
+tests/
   proposal.test.js
 ```
 
@@ -82,6 +87,10 @@ A successful local build does not publish the website. In Manus, saving a projec
 - jsPDF
 - pnpm
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, testing, localization, and pull request guidance. GitHub issue forms are available for bug reports and feature requests.
+
 ## License
 
-No license has been specified for this repository. Unless a license is added, the source code is not granted an open-source license. The bundled Noto Naskh Arabic font includes its own license in `public/fonts/OFL.txt`.
+No license has been specified for this repository, so the source code is not granted an open-source license. The license badge will remain “not specified” until the repository owner chooses and adds a license. The bundled Noto Naskh Arabic font includes its own license in `public/fonts/OFL.txt`.

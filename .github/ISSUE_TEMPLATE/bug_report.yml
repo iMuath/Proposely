@@ -1,0 +1,66 @@
+name: Bug report
+description: Report a reproducible problem in Proposely.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem clearly. Do not include real client names, contact details, pricing, proposals, or other confidential data.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: A concise description of the issue.
+      placeholder: Tell us what went wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the steps that reproduce the problem using sample or fictional data.
+      placeholder: |
+        1. Open the app
+        2. Select a language or enter sample values
+        3. Observe the issue
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Interface language
+      options:
+        - English
+        - Arabic
+        - Both / not applicable
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: e.g. Safari 18, Chrome 131
+    validations:
+      required: false
+  - type: input
+    id: operating-system
+    attributes:
+      label: Operating system
+      placeholder: e.g. macOS 15, Windows 11
+    validations:
+      required: false
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshot or additional context
+      description: Optional. Remove or obscure any personal or client information before attaching.
+    validations:
+      required: false

@@ -1,0 +1,41 @@
+name: Feature request
+description: Suggest an improvement or capability for Proposely.
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Explain the user need and the outcome you would like. Use fictional examples; do not include confidential client information.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should this solve?
+      description: Describe the task or difficulty you encounter.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior or experience you would like.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Optional. Describe other ways you have considered solving this problem.
+    validations:
+      required: false
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language or layout affected
+      options:
+        - English
+        - Arabic / RTL
+        - Both
+        - Not applicable
+    validations:
+      required: true
