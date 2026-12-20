@@ -1,7 +1,7 @@
 # Proposely
 
 [![CI](https://github.com/iMuath/Proposely/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/iMuath/Proposely/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/license-not%20specified-lightgrey)](#license)
+[![License](https://img.shields.io/badge/license-proprietary-red)](./LICENSE)
 [![Version](https://img.shields.io/badge/version-1.0.0-blue)](./package.json)
 
 **Create polished, one-page client proposals in minutes.** Proposely is a browser-based proposal generator with English and Arabic interfaces, right-to-left (RTL) support, and PDF export.
@@ -65,7 +65,7 @@ src/
 public/
   fonts/           Bundled Arabic font and license
   manus-routes.json
- tests/
+tests/
   proposal.test.js
 .github/
   workflows/ci.yml GitHub Actions tests and production build
@@ -89,4 +89,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for development, localization, testing, a
 
 ## License
 
-No open-source license has been specified for this repository. Until the owner adds one, the source code is not offered under an open-source license. The bundled Noto Naskh Arabic font includes its own license at [`public/fonts/OFL.txt`](public/fonts/OFL.txt).
+Proposely is proprietary software. The [`LICENSE`](LICENSE) file permits use of the deployed application as an end user only; it does not grant rights to the source code. The bundled Noto Naskh Arabic font has separate terms at [`public/fonts/OFL.txt`](public/fonts/OFL.txt).
