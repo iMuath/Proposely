@@ -305,7 +305,7 @@ function renderAll() {
 
 async function loadArabicFont() {
   if (arabicFontBase64) return arabicFontBase64;
-  const response = await fetch("/fonts/NotoNaskhArabic-Regular.ttf");
+  const response = await fetch(`${import.meta.env.BASE_URL}fonts/NotoNaskhArabic-Regular.ttf`);
   if (!response.ok) throw new Error("Arabic font download failed");
   const bytes = new Uint8Array(await response.arrayBuffer());
   let binary = "";

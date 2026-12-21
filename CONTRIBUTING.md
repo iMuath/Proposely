@@ -62,4 +62,4 @@ Use the repository's Bug report or Feature request issue forms. Include reproduc
 
 ## License and third-party assets
 
-No license has been specified for the Proposely repository. The bundled Noto Naskh Arabic font has its own license at `public/fonts/OFL.txt`. Please do not assume the font's license also applies to the application source code.
+Proposely has a proprietary end-user license at [`LICENSE`](LICENSE). It permits use of the deployed application as an end user only and does not grant source-code reuse, modification, or distribution rights. The bundled Noto Naskh Arabic font has its own license at `public/fonts/OFL.txt`; that font license does not apply to the application source code.

@@ -6,7 +6,8 @@
 
 **Create polished, one-page client proposals in minutes.** Proposely is a browser-based proposal generator with English and Arabic interfaces, right-to-left (RTL) support, and PDF export.
 
-- **Live app:** [proposely-39xtvngh.manus.space](https://proposely-39xtvngh.manus.space)
+- **Live app (GitHub Pages):** [imuath.github.io/Proposely](https://imuath.github.io/Proposely/)
+- **Manus-hosted version:** [proposely-39xtvngh.manus.space](https://proposely-39xtvngh.manus.space)
 - **Install and run locally:** [INSTALL.md](INSTALL.md)
 - **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
 
@@ -38,9 +39,9 @@ Open [http://localhost:3000](http://localhost:3000). Keep the development server
 
 For platform-specific notes, troubleshooting, tests, and production builds, see the [installation guide](INSTALL.md).
 
-## Automated checks
+## Automated checks and deployment
 
-GitHub Actions runs on every branch push, pull request targeting `main`, and manual workflow dispatch. The workflow installs the locked dependencies, runs the test suite, builds the production site, and uploads `dist/` as a downloadable artifact. See [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and the [Actions runs](https://github.com/iMuath/Proposely/actions).
+GitHub Actions runs on every branch push, pull request targeting `main`, and manual workflow dispatch. The workflow installs the locked dependencies, runs the test suite, builds the production site, and uploads `dist/` as an artifact. After a successful CI build on a push to `main`, it automatically deploys the site to GitHub Pages. See [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and the [Actions runs](https://github.com/iMuath/Proposely/actions).
 
 Run the same checks locally:
 
@@ -49,7 +50,7 @@ pnpm test
 pnpm build
 ```
 
-The static production site is generated in `dist/`. CI prepares the artifact but does not deploy it. Publishing to a hosting provider is a separate step.
+The static production site is generated in `dist/`. The GitHub Pages project site uses the `/Proposely/` base path; local builds retain the default root path.
 
 ## Project structure
 
@@ -68,7 +69,7 @@ public/
 tests/
   proposal.test.js
 .github/
-  workflows/ci.yml GitHub Actions tests and production build
+  workflows/ci.yml GitHub Actions tests, build, and Pages deployment
 ```
 
 ## Data and accuracy
@@ -77,7 +78,7 @@ Proposely does not require an account, application server, or database. Proposal
 
 ## Publishing
 
-A successful local build or CI run does not publish the website. The live Manus-hosted version is linked above. Future Manus updates require saving a project checkpoint and publishing it as a separate action; automatic publishing is disabled. You can also deploy the generated `dist/` directory to another static host.
+Pushes to `main` are tested and deployed automatically to [GitHub Pages](https://imuath.github.io/Proposely/) after the required checks pass. The Manus-hosted version is also available above; future Manus updates require saving a project checkpoint and publishing it as a separate action, and automatic Manus publishing is disabled. You can also deploy the generated `dist/` directory to another static host.
 
 ## Technology
 
